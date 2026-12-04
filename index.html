@@ -50,7 +50,7 @@
   }
 
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body {
     margin: 0;
     background: var(--bg);
@@ -192,6 +192,35 @@
   .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
   .chips li { font-family: var(--font-mono); font-size: 0.82rem; padding: 0.2rem 0.6rem; border-radius: 4px; background: var(--accent-soft); color: var(--accent); }
 
+  /* projects */
+  .projects { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
+  .project {
+    border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+    background: var(--surface);
+    background: color-mix(in srgb, var(--surface) 90%, transparent);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .project:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .p-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    padding: 0.55rem 0.95rem; border-bottom: 1px solid var(--line);
+    font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted);
+  }
+  .p-url { min-width: 0; overflow-wrap: anywhere; }
+  .live { flex: none; display: inline-flex; align-items: center; gap: 0.4rem; color: var(--accent); }
+  .live::before { content: ""; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--accent); animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.3; } }
+  .p-body { padding: 1.25rem 1.1rem 1.35rem; }
+  .p-kicker { font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 0.35rem; }
+  .p-body h3 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.6rem, 5vw, 2rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 0.3rem; }
+  .section .p-body .p-tag { color: var(--muted); font-style: italic; margin-bottom: 1rem; }
+  .p-list { margin: 0 0 1.1rem; padding-left: 1.1rem; color: var(--muted); }
+  .p-list li { margin-bottom: 0.3rem; padding-left: 0.2rem; }
+  .p-list li::marker { color: var(--accent); }
+  .p-body .chips { margin-bottom: 1.25rem; }
+  .p-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
   /* experience (expandable) */
   .entries { border-top: 1px solid var(--line); }
   .entry { border-bottom: 1px solid var(--line); }
@@ -247,9 +276,30 @@
     font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted);
   }
 
+  /* laptop and wider: use the screen, hero in two columns, projects side by side */
+  @media (min-width: 64rem) {
+    .wrap { max-width: 66rem; }
+    .hero {
+      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      column-gap: 3.5rem; align-items: start; padding-block: 4rem 3.5rem;
+    }
+    .hero > * { grid-column: 1; }
+    .hero > .code { grid-column: 2; grid-row: 1 / span 5; align-self: center; margin-top: 0; }
+    .hero > .facts { grid-column: 1 / -1; margin-top: 3rem; }
+    .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+    .project { display: flex; flex-direction: column; }
+    .p-body { flex: 1; display: flex; flex-direction: column; }
+    .p-actions { margin-top: auto; }
+  }
+
   @media (max-width: 40rem) {
     .top { position: static; }
-    .top-right { width: 100%; justify-content: space-between; }
+    /* brand and theme button on one row, menu scrolls sideways on the row below */
+    .top-right { display: contents; }
+    .brand { order: 1; }
+    .theme { order: 2; }
+    .nav { order: 3; flex: 0 0 100%; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; gap: 0 1.5rem; scrollbar-width: none; }
+    .nav::-webkit-scrollbar { display: none; }
     .section { scroll-margin-top: 1rem; }
     .hero { padding-block: 2.5rem 2.25rem; }
     .section { grid-template-columns: minmax(0, 1fr); padding-block: 1.75rem; }
@@ -259,11 +309,26 @@
     .contact-links a { grid-template-columns: 4.5rem minmax(0, 1fr) auto; gap: 0.75rem; }
     .facts { gap: 0.75rem; }
     .file { display: none; }
+    .contact-links a { grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 0.75rem; padding: 0.6rem 0; }
+    .contact-links .site { grid-column: 1 / -1; }
+    /* skip the blur on phones so scrolling stays smooth over the moving background */
+    .code, .project { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--surface) 96%, transparent); }
+  }
+  /* bigger tap targets on touch screens */
+  @media (pointer: coarse) {
+    .nav a { padding: 0.6rem 0; }
+    .theme, .tab, .filter, .copy, .run { min-height: 2.5rem; }
+    .tab { padding-inline: 0.9rem; }
+  }
+  @media (hover: none) {
+    .project:hover, .btn:hover, .wins li:hover { transform: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     * { transition: none !important; }
     .caret { animation: none; }
+    .live::before { animation: none; }
+    .project:hover { transform: none; }
   }
 </style>
 
@@ -276,6 +341,7 @@
       <nav class="nav" aria-label="Sections">
         <a href="#about">About</a>
         <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
         <a href="#experience">Experience</a>
         <a href="#wins">Achievements</a>
         <a href="#contact">Contact</a>
@@ -360,6 +426,54 @@
             <div class="skill-name">Management</div>
             <ul class="chips"><li>Event hosting</li><li>Team coordination</li></ul>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="projects">
+      <div class="label">Projects</div>
+      <div>
+        <p>Two things I have built and put online. Both are live, so you can open them and try them.</p>
+        <div class="projects">
+          <article class="project">
+            <div class="p-bar"><span class="p-url">owndictionary.vercel.app</span><span class="live">Live</span></div>
+            <div class="p-body">
+              <p class="p-kicker">Web app &middot; Vocabulary</p>
+              <h3>Wordmaala</h3>
+              <p class="p-tag">A little practice, every day.</p>
+              <p>A reading companion for English learners, made with Hindi speakers in mind. Look up a word while you read, see what it means in Hindi and English, and save it to practise later.</p>
+              <ul class="p-list">
+                <li>Word lookup with Hindi meaning, definition, example sentence and audio pronunciation</li>
+                <li>Spelling suggestions when a word is typed wrong</li>
+                <li>My wordbook, where you save words and review them</li>
+                <li>Dream study wall, a board of sticky notes for reminders and ideas</li>
+                <li>Light and dark themes, with words and notes kept privately on your own device</li>
+              </ul>
+              <ul class="chips"><li>Web app</li><li>Responsive</li><li>Datamuse API</li><li>Hosted on Vercel</li></ul>
+              <div class="p-actions">
+                <a class="btn primary" href="https://owndictionary.vercel.app/" target="_blank" rel="noopener">Open Wordmaala <span aria-hidden="true">&#8599;</span></a>
+              </div>
+            </div>
+          </article>
+          <article class="project">
+            <div class="p-bar"><span class="p-url">propulsion-x.vercel.app</span><span class="live">Live</span></div>
+            <div class="p-body">
+              <p class="p-kicker">Freelance site &middot; Services</p>
+              <h3>PropulsionX</h3>
+              <p class="p-tag">Websites and software, built by Shakti.</p>
+              <p>My freelance page, where small businesses and individuals can ask me to build a website. It shows my work, explains how a project runs, and lets a visitor describe their idea in a short form.</p>
+              <ul class="p-list">
+                <li>Services: business websites, personal portfolios, landing pages and small web apps</li>
+                <li>Four clear steps: send an idea, get a plan with the cost agreed upfront, review a working build, then go live on free hosting</li>
+                <li>A simple site is free, and a larger one carries a small fee agreed in advance</li>
+                <li>A project brief form that collects the idea, budget and timeline, which can be sent by email or copied</li>
+              </ul>
+              <ul class="chips"><li>Freelance</li><li>Contact form</li><li>Responsive</li><li>Hosted on Vercel</li></ul>
+              <div class="p-actions">
+                <a class="btn primary" href="https://propulsion-x.vercel.app/" target="_blank" rel="noopener">Open PropulsionX <span aria-hidden="true">&#8599;</span></a>
+              </div>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -659,7 +773,7 @@
   }
   function resize() {
     w = window.innerWidth; h = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, w < 640 ? 1.5 : 2);
     while (w * h * dpr * dpr > 9e6 && dpr > 1) dpr -= 0.25;
     canvas.width = Math.max(1, Math.round(w * dpr));
     canvas.height = Math.max(1, Math.round(h * dpr));
